@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Applications</title>
+<style>
+  :root{
+    --ink:#1f3a5f;
+    --line:#e3e8ef;
+    --card:#ffffff;
+    --text:#2b2f36;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:"Helvetica Neue",Arial,"Segoe UI",sans-serif;
+    background:#f5f6f8;
+    color:var(--text);
+    padding:40px 24px 64px;
+  }
+  .wrap{max-width:960px;margin:0 auto;}
+
+  .section-title{
+    font-size:26px;
+    font-weight:700;
+    color:var(--ink);
+    letter-spacing:.3px;
+    padding-bottom:14px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:34px;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:34px 40px;
+  }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+    box-shadow:0 6px 18px rgba(31,58,95,.08);
+    /* 初始动画态 */
+    opacity:0;
+    transition:transform .7s cubic-bezier(.22,.61,.36,1),opacity .7s ease;
+    will-change:transform,opacity;
+  }
+  .card.from-left{transform:translateX(-70px);}
+  .card.from-right{transform:translateX(70px);}
+  .card.in{opacity:1;transform:translateX(0);}
+
+  .card .thumb{aspect-ratio:4/3;overflow:hidden;background:#eceff3;}
+  .card .thumb img{
+    width:100%;height:100%;object-fit:cover;display:block;
+  }
+  .card .label{
+    text-align:center;
+    padding:16px 12px 18px;
+    font-size:16px;
+    font-weight:600;
+    color:var(--ink);
+    letter-spacing:.2px;
+  }
+
+  @media (max-width:640px){
+    body{padding:28px 16px 48px;}
+    .grid{grid-template-columns:1fr;gap:26px;}
+    .section-title{font-size:22px;}
+  }
+
+  /* 尊重系统减弱动效设置：直接显示 */
+  @media (prefers-reduced-motion:reduce){
+    .card{opacity:1;transform:none;transition:none;}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h2 class="section-title">Applications</h2>
+
+    <div class="grid" id="appGrid">
+      <!-- 行 1 -->
+      <div class="card from-left" data-delay="0">
+        <div class="thumb"><img src="assets/nev.png" alt="New Energy Vehicles"></div>
+        <div class="label"><span>New Energy Vehicles</span></div>
+      </div>
+      <div class="card from-right" data-delay="120">
+        <div class="thumb"><img src="assets/telecom.png" alt="Telecommunications"></div>
+        <div class="label"><span>Telecommunications</span></div>
+      </div>
+
+      <!-- 行 2 -->
+      <div class="card from-left" data-delay="0">
+        <div class="thumb"><img src="assets/aerospace.png" alt="Aerospace"></div>
+        <div class="label"><span>Aerospace</span></div>
+      </div>
+      <div class="card from-right" data-delay="120">
+        <div class="thumb"><img src="assets/rail.png" alt="Rail Transit"></div>
+        <div class="label"><span>Rail Transit</span></div>
+      </div>
+
+      <!-- 行 3 -->
+      <div class="card from-left" data-delay="0">
+        <div class="thumb"><img src="assets/led.png" alt="LED Lighting"></div>
+        <div class="label"><span>LED Lighting</span></div>
+      </div>
+      <div class="card from-right" data-delay="120">
+        <div class="thumb"><img src="assets/appliance.png" alt="Home Appliances"></div>
+        <div class="label"><span>Home Appliances</span></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  (function(){
+    var cards = document.querySelectorAll('#appGrid .card');
+    if(!('IntersectionObserver' in window)){
+      cards.forEach(function(c){c.classList.add('in');});
+      return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          var el = entry.target;
+          var delay = parseInt(el.getAttribute('data-delay') || '0', 10);
+          setTimeout(function(){ el.classList.add('in'); }, delay);
+          io.unobserve(el);
+        }
+      });
+    }, { threshold: 0.2, rootMargin: '0px 0px -40px 0px' });
+
+    cards.forEach(function(c){ io.observe(c); });
+  })();
+</script>
+</body>
+</html>
